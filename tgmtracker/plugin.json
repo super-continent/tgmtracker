@@ -1,0 +1,10 @@
+{
+  "plugin": {
+    "name": "tgmtracker",
+    "description": "TGM run tracker",
+    "version": "0.1.0",
+    "author": "Pangaea",
+    "type": "plugin",
+    "start": "true"
+  }
+}
