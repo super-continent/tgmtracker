@@ -1,16 +1,16 @@
 local plugin = {}
 
--- generic for TAP support later probably
 local game
 local plugin_folder
 
 local function on_reset()
-    game = nil
     local rom = emu.romname()
 
-    if rom == "tgmj" then
-        game = require("tgmtracker/tgmj")
+    if rom == "tgmj" or rom == "tgm2p" then
+        game = require("tgmtracker/" .. rom)
         game.init(plugin_folder)
+    else
+        game = nil
     end
 end
 

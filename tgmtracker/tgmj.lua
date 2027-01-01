@@ -1,3 +1,4 @@
+local shared = require("tgmtracker/shared")
 local tgmj = {}
 
 -- addresses
@@ -52,14 +53,6 @@ local csv_path
 local tracked_player
 local timers_ready
 
-local function format_time(frames)
-    local minutes = frames // 3600
-    local seconds = (frames // 60) % 60
-    local hundredths = (frames % 60) * 100 // 60
-
-    return string.format("%02d:%02d:%02d", minutes, seconds, hundredths)
-end
-
 local function singleplayer(flags)
     local versus = (flags & IN_VERSUS) ~= 0
     local demo = (flags & IS_DEMO) ~= 0
@@ -73,26 +66,13 @@ local function save_run(player, frames)
     local grade = mem:read_u16(player.grade)
     local level = mem:read_u16(player.level)
     local score = mem:read_u32(player.score)
+
     local run_date = os.date("%Y-%m-%d %H:%M:%S")
+    local time = shared.format_time(frames)
 
-    local file, err = io.open(csv_path, "a")
-    if not file then
-        emu.print_error(err)
-        return
-    end
-
-    local empty_log = file:seek("end") == 0
-    if empty_log then
-        file:write("date, grade, level, score, completion_time, frames\n")
-    end
-
-    file:write(
-      string.format(
-        "%s, %s, %d, %d, %s, %d\n",
-        run_date, GRADES[grade + 1], level, score, format_time(frames), frames
-      )
-    )
-    file:close()
+    local header = "date, grade, level, score, completion_time, frames"
+    local row = { run_date, GRADES[grade + 1], level, score, time, frames }
+    shared.append_csv(csv_path, header, row)
 end
 
 function tgmj.init(folder)
